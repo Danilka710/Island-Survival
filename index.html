@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#092a35">
+  <title>ISLAND SURVIVAL</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <div id="root">
+    <canvas id="game" aria-label="Island Survival game world"></canvas>
+    <canvas id="menu-cv"></canvas>
+    <section id="menu" class="screen">
+      <div class="menu-wrap">
+        <div class="eyebrow">ВЫЖИВАНИЕ · ИССЛЕДОВАНИЕ · СОЗДАНИЕ</div>
+        <h1 class="logo">ISLAND<span>SURVIVAL</span></h1>
+        <p class="tagline">После кораблекрушения у тебя есть только остров, океан и то, что удастся найти. Исследуй
+          берег, собери лагерь и переживи ночь.</p>
+        <div class="menu-buttons">
+          <button class="btn primary" id="new-game">НАЧАТЬ НОВУЮ ИГРУ</button>
+          <button class="btn" id="continue-game">ПРОДОЛЖИТЬ</button>
+          <button class="btn" id="settings-open">НАСТРОЙКИ</button>
+          <button class="btn" id="how-open">КАК ИГРАТЬ</button>
+        </div>
+        <div class="menu-note">АВТОСОХРАНЕНИЕ В БРАУЗЕРЕ · РАБОТАЕТ БЕЗ ИНТЕРНЕТА</div>
+      </div>
+    </section>
+    <section id="settings" class="screen shade hidden">
+      <div class="panel">
+        <h2>Настройки</h2>
+        <div class="row">
+          <div>Громкость звука<small>Звуковые эффекты игры</small></div><input id="volume" type="range" min="0"
+            max="100" value="65">
+        </div>
+        <div class="row">
+          <div>Звук<small>Включить или отключить</small></div><input id="sound-toggle" class="toggle" type="checkbox"
+            checked>
+        </div>
+        <div class="row">
+          <div>Полный экран<small>Если поддерживается браузером</small></div><button class="btn"
+            id="fullscreen">ПЕРЕКЛЮЧИТЬ</button>
+        </div>
+        <div class="actions"><button class="btn" data-close="settings">НАЗАД</button></div>
+      </div>
+    </section>
+    <section id="howto" class="screen shade hidden">
+      <div class="panel">
+        <h2>Как играть</h2>
+        <p class="sub">Собирай материалы на острове, следи за состоянием персонажа и подготовься к ночи. Подойди к
+          объекту и нажми E.</p>
+        <div class="keys" style="margin-top:17px">
+          <span>W A S D / СТРЕЛКИ</span><span>Перемещение по острову</span>
+          <span>E</span><span>Собрать ресурс / поставить предмет</span>
+          <span>TAB</span><span>Инвентарь · нажми предмет, чтобы использовать</span>
+          <span>C</span><span>Крафт инструментов и предметов лагеря</span>
+          <span>SHIFT</span><span>Бег (расходует выносливость)</span>
+          <span>ESC</span><span>Пауза и сохранение</span>
+        </div>
+        <div class="how-tip"><b>Подсказка:</b> ягоды утоляют голод, костёр согревает и восстанавливает энергию. Для
+          размещения костра или сундука выбери предмет в инвентаре, наведи превью на землю и подтверди клавишей E.</div>
+        <div class="actions"><button class="btn" data-close="howto">ПОНЯТНО</button></div>
+      </div>
+    </section>
+    <section id="pause" class="screen shade hidden">
+      <div class="panel">
+        <h2>Пауза</h2>
+        <p class="sub">Мир остановлен. Прогресс также сохраняется автоматически.</p>
+        <div class="actions"><button class="btn primary" id="resume">ПРОДОЛЖИТЬ</button><button class="btn"
+            id="save">СОХРАНИТЬ</button><button class="btn" id="pause-settings">НАСТРОЙКИ</button><button class="btn"
+            id="to-menu">В ГЛАВНОЕ МЕНЮ</button></div>
+      </div>
+    </section>
+    <section id="inventory" class="screen shade hidden">
+      <div class="panel">
+        <h2>Инвентарь</h2>
+        <p class="sub" id="inventory-note">Нажми на ягоды, чтобы поесть. Выбери костёр или сундук, чтобы начать
+          размещение.</p>
+        <div class="grid" id="inventory-grid" style="margin-top:16px"></div>
+        <div class="actions"><button class="btn" data-close="inventory">ЗАКРЫТЬ (TAB)</button></div>
+      </div>
+    </section>
+    <section id="crafting" class="screen shade hidden">
+      <div class="panel">
+        <h2>Мастерская</h2>
+        <div id="recipes"></div>
+        <div class="actions"><button class="btn" data-close="crafting">ЗАКРЫТЬ (C)</button></div>
+      </div>
+    </section>
+    <section id="death" class="screen shade hidden">
+      <div class="panel" style="text-align:center">
+        <div class="eyebrow">Конец экспедиции</div>
+        <h2 style="display:block;margin:10px 0;color:var(--danger)">ПУТЕШЕСТВИЕ ОКОНЧЕНО</h2>
+        <p class="sub" id="death-reason"></p>
+        <div class="actions" style="justify-content:center"><button class="btn primary" id="retry">НОВАЯ
+            ИГРА</button><button class="btn" id="death-menu">В МЕНЮ</button></div>
+      </div>
+    </section>
+    <div id="hud">
+      <div class="vitals" id="vitals"></div>
+      <div class="right">
+        <div class="clock">
+          <div class="sun" id="sun"></div>
+          <div class="clock-copy"><small id="day-count">ДЕНЬ 1</small><strong id="phase">ДЕНЬ</strong><time
+              id="clock-time">12:00</time></div>
+        </div>
+        <div class="map-shell">
+          <div class="map-heading"><span>КАРТА ОСТРОВА</span><span>СЕВЕР ↑</span></div><canvas id="minimap" width="220"
+            height="220"></canvas>
+          <div class="map-legend"><span><i class="legend-dot"></i> ТЫ</span><span><i class="legend-dot camp"></i>
+              ЛАГЕРЬ</span></div>
+          <div class="biome-name" id="biome-name">ТРОПИЧЕСКИЙ ЛЕС</div>
+        </div>
+        <div class="materials" id="materials"></div>
+      </div>
+      <div id="prompt"></div>
+      <div class="hot-label" id="hot-label">ПУСТЫЕ РУКИ</div>
+      <div id="hotbar"></div>
+      <div class="controls"><button class="iconbtn" id="open-inv"><kbd>TAB</kbd><span>ИНВЕНТАРЬ</span></button><button
+          class="iconbtn" id="open-craft"><kbd>C</kbd><span>КРАФТ</span></button><button class="iconbtn"
+          id="open-pause"><kbd>ESC</kbd><span>ПАУЗА</span></button></div>
+      <div id="toasts"></div>
+    </div>
+  </div>
+  <script src="game.js" defer></script>
+</body>
+
+</html>
